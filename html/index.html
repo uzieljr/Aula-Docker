@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Aula Docker: Dockerfile e Docker Compose</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f7f8fb;
+      --panel: #ffffff;
+      --text: #1b2430;
+      --muted: #526070;
+      --line: #d8dee8;
+      --brand: #1463ff;
+      --brand-dark: #0f3f9e;
+      --ok: #16825d;
+      --warn: #9a5b00;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      line-height: 1.6;
+      color: var(--text);
+      background: var(--bg);
+    }
+
+    header {
+      background: #ffffff;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .container {
+      width: min(1120px, calc(100% - 32px));
+      margin: 0 auto;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 32px;
+      align-items: center;
+      min-height: 420px;
+      padding: 48px 0;
+    }
+
+    .eyebrow {
+      margin: 0 0 12px;
+      color: var(--brand-dark);
+      font-weight: 700;
+      text-transform: uppercase;
+      font-size: 0.78rem;
+      letter-spacing: 0.08em;
+    }
+
+    h1, h2, h3 {
+      line-height: 1.2;
+      margin: 0;
+    }
+
+    h1 {
+      max-width: 760px;
+      font-size: clamp(2rem, 5vw, 4rem);
+    }
+
+    h2 {
+      font-size: clamp(1.45rem, 3vw, 2.2rem);
+      margin-bottom: 16px;
+    }
+
+    h3 {
+      font-size: 1.1rem;
+      margin-bottom: 8px;
+    }
+
+    p {
+      margin: 0;
+    }
+
+    .lead {
+      max-width: 720px;
+      margin-top: 18px;
+      color: var(--muted);
+      font-size: 1.1rem;
+    }
+
+    .hero-art {
+      width: 100%;
+      max-width: 440px;
+      justify-self: end;
+    }
+
+    main {
+      padding: 40px 0 56px;
+    }
+
+    section {
+      padding: 36px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    section:last-child {
+      border-bottom: 0;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 20px;
+    }
+
+    .card svg {
+      display: block;
+      width: 44px;
+      height: 44px;
+      margin-bottom: 16px;
+    }
+
+    .muted {
+      color: var(--muted);
+    }
+
+    .steps {
+      display: grid;
+      gap: 12px;
+      counter-reset: step;
+    }
+
+    .step {
+      display: grid;
+      grid-template-columns: 44px 1fr;
+      gap: 16px;
+      align-items: start;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 16px;
+    }
+
+    .step::before {
+      counter-increment: step;
+      content: counter(step);
+      display: grid;
+      place-items: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      color: #ffffff;
+      background: var(--brand);
+      font-weight: 700;
+    }
+
+    code {
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: #eef2f8;
+      font-family: Consolas, Monaco, monospace;
+      font-size: 0.92em;
+    }
+
+    pre {
+      overflow-x: auto;
+      margin: 16px 0 0;
+      padding: 18px;
+      border-radius: 8px;
+      color: #e8eefc;
+      background: #172033;
+      font-size: 0.95rem;
+    }
+
+    pre code {
+      padding: 0;
+      color: inherit;
+      background: transparent;
+    }
+
+    .compare {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .badge {
+      display: inline-block;
+      margin-bottom: 10px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      color: #ffffff;
+      background: var(--ok);
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .badge.warn {
+      background: var(--warn);
+    }
+
+    footer {
+      padding: 24px 0;
+      color: var(--muted);
+      background: #ffffff;
+      border-top: 1px solid var(--line);
+      text-align: center;
+    }
+
+    @media (max-width: 780px) {
+      .hero,
+      .grid,
+      .compare {
+        grid-template-columns: 1fr;
+      }
+
+      .hero {
+        min-height: auto;
+      }
+
+      .hero-art {
+        justify-self: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container hero">
+      <div>
+        <p class="eyebrow">Projeto HTML containerizado</p>
+        <h1>Dockerfile e Docker Compose na prática</h1>
+        <p class="lead">
+          Uma página simples para demonstrar como uma aplicação web estática pode ser copiada,
+          configurada e executada dentro de um container com Apache.
+        </p>
+      </div>
+
+      <svg class="hero-art" viewBox="0 0 560 420" role="img" aria-labelledby="dockerTitle dockerDesc">
+        <title id="dockerTitle">Ilustração de containers e servidor web</title>
+        <desc id="dockerDesc">Caixas representando containers conectadas a um servidor Apache.</desc>
+        <rect x="36" y="58" width="488" height="304" rx="18" fill="#ffffff" stroke="#d8dee8" stroke-width="4"/>
+        <rect x="76" y="108" width="128" height="90" rx="10" fill="#dce8ff" stroke="#1463ff" stroke-width="4"/>
+        <rect x="216" y="108" width="128" height="90" rx="10" fill="#e8f6ef" stroke="#16825d" stroke-width="4"/>
+        <rect x="356" y="108" width="128" height="90" rx="10" fill="#fff2d8" stroke="#d98b00" stroke-width="4"/>
+        <rect x="116" y="238" width="328" height="76" rx="12" fill="#172033"/>
+        <circle cx="154" cy="276" r="10" fill="#5ee2a0"/>
+        <circle cx="190" cy="276" r="10" fill="#ffcf5a"/>
+        <circle cx="226" cy="276" r="10" fill="#ff6b6b"/>
+        <text x="266" y="283" fill="#e8eefc" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700">Apache</text>
+        <path d="M140 198v40M280 198v40M420 198v40" stroke="#526070" stroke-width="4" stroke-linecap="round"/>
+        <text x="108" y="162" fill="#0f3f9e" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700">HTML</text>
+        <text x="254" y="162" fill="#116b4d" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700">CSS</text>
+        <text x="389" y="162" fill="#875000" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700">SVG</text>
+      </svg>
+    </div>
+  </header>
+
+  <main>
+    <section>
+      <div class="container">
+        <h2>Conceitos principais</h2>
+        <div class="grid">
+          <article class="card">
+            <svg viewBox="0 0 64 64" aria-hidden="true">
+              <rect x="10" y="14" width="44" height="36" rx="6" fill="#dce8ff" stroke="#1463ff" stroke-width="4"/>
+              <path d="M20 26h24M20 36h16" stroke="#1463ff" stroke-width="4" stroke-linecap="round"/>
+            </svg>
+            <h3>Imagem</h3>
+            <p class="muted">Modelo pronto gerado pelo build. A imagem contém sistema, pacotes, arquivos e configuração.</p>
+          </article>
+
+          <article class="card">
+            <svg viewBox="0 0 64 64" aria-hidden="true">
+              <rect x="12" y="10" width="40" height="44" rx="7" fill="#e8f6ef" stroke="#16825d" stroke-width="4"/>
+              <path d="M22 24h20M22 34h20M22 44h12" stroke="#16825d" stroke-width="4" stroke-linecap="round"/>
+            </svg>
+            <h3>Dockerfile</h3>
+            <p class="muted">Receita da imagem. Cada instrução descreve uma etapa reproduzível do ambiente.</p>
+          </article>
+
+          <article class="card">
+            <svg viewBox="0 0 64 64" aria-hidden="true">
+              <rect x="9" y="18" width="20" height="18" rx="4" fill="#fff2d8" stroke="#d98b00" stroke-width="4"/>
+              <rect x="35" y="18" width="20" height="18" rx="4" fill="#fff2d8" stroke="#d98b00" stroke-width="4"/>
+              <rect x="22" y="40" width="20" height="14" rx="4" fill="#fff2d8" stroke="#d98b00" stroke-width="4"/>
+            </svg>
+            <h3>Compose</h3>
+            <p class="muted">Arquivo que organiza serviços, portas, volumes, rede e variáveis em um único comando.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="container">
+        <h2>Fluxo da aula</h2>
+        <div class="steps">
+          <div class="step">
+            <div>
+              <h3>Criar a aplicação</h3>
+              <p class="muted">A pasta <code>html</code> guarda os arquivos que serão servidos pelo Apache.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div>
+              <h3>Construir a imagem</h3>
+              <p class="muted">O <code>Dockerfile</code> instala o Apache, copia o site e prepara o processo principal.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div>
+              <h3>Executar com Compose</h3>
+              <p class="muted">O <code>docker-compose.yml</code> sobe o serviço e publica a porta no computador do aluno.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="container compare">
+        <article>
+          <span class="badge">Dockerfile</span>
+          <h2>Foco no build</h2>
+          <p class="muted">
+            Define como criar uma imagem: sistema base, instalação de pacotes, arquivos copiados,
+            comandos de configuração, porta documentada e comando final.
+          </p>
+          <pre><code>docker build -t aula-apache .
+docker run -p 8080:80 aula-apache</code></pre>
+        </article>
+
+        <article>
+          <span class="badge warn">Compose</span>
+          <h2>Foco na execução</h2>
+          <p class="muted">
+            Define como rodar o projeto: nome do serviço, contexto de build, mapeamento de portas
+            e política de reinicialização.
+          </p>
+          <pre><code>docker compose up --build
+docker compose down</code></pre>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      Aula prática: HTML simples, Apache instalado no build e execução via Docker Compose.
+    </div>
+  </footer>
+</body>
+</html>
